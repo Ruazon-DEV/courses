@@ -3093,7 +3093,7 @@ const XS={},XQ={},xsOf=k=>(XS[k]||[]).flatMap(x=>x[3].map(i=>`x|${k}|${i}`));
 function stepsOf(k){const h=CHS.find(c=>c.k===k),n=Math.ceil(h.c.length/5),l=[];if(STORY[k])l.push(["story","👋","The idea as a story"]);
 for(let i=0;i<n;i++)l.push(["learn"+i,"💡",n>1?`Learn, part ${i+1}`:"Learn"]);
 l.push(...(XS[k]||[]).map(x=>x.slice(0,3)));if(examL(k).length)l.push(["exam","✏️","Exam practice"]);if(slipL(k).length>1)l.push(["slip","🕵️","Spot the slip"]);if(pastL(k).length)l.push(["past","📜","Real past questions"]);l.push(["boss","🏆","Chapter challenge"]);return l}
-const pastL=k=>(byChap[k]||[]).filter(([y,r])=>(r[1]>1||XS[k])&&QTEXT[y]&&QTEXT[y][SUBJ[k]]&&QTEXT[y][SUBJ[k]][r[0]]).map(([y,r])=>["p",y,SUBJ[k],r[0]].join("|"));
+const pastL=k=>(byChap[k]||[]).filter(([y,r])=>(r[1]>1||k==="gmap")&&QTEXT[y]&&QTEXT[y][SUBJ[k]]&&QTEXT[y][SUBJ[k]][r[0]]).map(([y,r])=>["p",y,SUBJ[k],r[0]].join("|"));
 const doneOf=k=>{const p=(S.play||{})[k]||{};return stepsOf(k).filter(x=>x[0]==="boss"?p.boss>=60:p[x[0]])};
 const nextOf=k=>{const p=(S.play||{})[k]||{};return stepsOf(k).find(x=>x[0]==="boss"?!(p.boss>=60):!p[x[0]])};
 const setStep=(k,id,v)=>{S.play=S.play||{};const p=S.play[k]=S.play[k]||{};p[id]=id==="boss"?Math.max(v,p.boss||0):1;played();save();drawTrail()};
@@ -3122,7 +3122,7 @@ else if((XS[k]||[]).some(x=>x[0]===id))l=shuf(XS[k].find(x=>x[0]===id)[3]).map(i
 else if(id==="exam")l=shuf(examL(k).map((_,i)=>({key:`e|${k}|${i}`})));
 else if(id==="slip")l=shuf(slipL(k).map((_,i)=>({key:`s|${k}|${i}`})));
 else if(id==="past")l=shuf(pastL(k).slice(0,12)).slice(0,3).map(key=>({key}));
-else{const cs=shuf(h.c).sort((a,b)=>starLv(b.id)-starLv(a.id)),ex=shuf(examL(k).map((_,i)=>`e|${k}|${i}`)).slice(0,3),sl=shuf(slipL(k).map((_,i)=>`s|${k}|${i}`)).slice(0,1),nu=shuf(numL(k).map((_,i)=>`n|${k}|${i}`)).slice(0,1),xs=shuf(xsOf(k)).slice(0,5),m=10-ex.length-sl.length-nu.length-xs.length;l=shuf([...ex,...sl,...nu,...xs,...shuf(cs.slice(0,m*2)).slice(0,m).map(c=>"c|"+c.id)]).map(key=>({key}))}
+else{const cs=shuf(h.c).sort((a,b)=>starLv(b.id)-starLv(a.id)),ex=shuf(examL(k).map((_,i)=>`e|${k}|${i}`)).slice(0,3),sl=shuf(slipL(k).map((_,i)=>`s|${k}|${i}`)).slice(0,1),nu=shuf(numL(k).map((_,i)=>`n|${k}|${i}`)).slice(0,1),xs=shuf(xsOf(k).filter(x=>!x.includes("|draw."))).slice(0,k==="gmap"?5:3),m=10-ex.length-sl.length-nu.length-xs.length;l=shuf([...ex,...sl,...nu,...xs,...shuf(cs.slice(0,m*2)).slice(0,m).map(c=>"c|"+c.id)]).map(key=>({key}))}
 runQ(st,l,(sc,n,miss)=>{if(id==="boss"){const pc=Math.round(sc/n*100),m=MEDAL(pc);setStep(k,id,pc);if(m)cheer(`${m} ${h.t}`);return end(m?`${m} ${pc>=100?"Gold":pc>=80?"Silver":"Bronze"} medal! ${sc} out of ${n}`:`${sc} out of ${n}`,(pc>=100?"Every answer was right the first time.":m?"Get more right the first time for a better medal: 8 of 10 is silver, 10 of 10 is gold.":"You need 6 of 10 for a medal. Look at the parts you missed, then try again.")+back(miss),!!m)}
 setStep(k,id);cheer("Step done!");end(id==="past"?`You got ${sc} of ${n}`:`${sc} of ${n} right the first time`,(sc===n?"Well done.":id==="past"?"Look at the answers to the others once more.":"You went back to the ones you missed. That is how they stick.")+back(miss))})}
 /* shows cards to read and questions to answer. A missed question is asked again before the end. Only the first try counts. */

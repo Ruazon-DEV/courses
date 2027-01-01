@@ -2733,7 +2733,7 @@ const XS={},XQ={},xsOf=k=>(XS[k]||[]).flatMap(x=>x[3].map(i=>`x|${k}|${i}`));
 function stepsOf(k){const h=CHS.find(c=>c.k===k),n=Math.ceil(h.c.length/5),l=[];if(STORY[k])l.push(["story","👋","The idea as a story"]);
 for(let i=0;i<n;i++)l.push(["learn"+i,"💡",n>1?`Learn, part ${i+1}`:"Learn"]);
 l.push(...(XS[k]||[]).map(x=>x.slice(0,3)));if(examL(k).length)l.push(["exam","✏️","Exam practice"]);if(slipL(k).length>1)l.push(["slip","🕵️","Spot the slip"]);if(pastL(k).length)l.push(["past","📜","Real past questions"]);l.push(["boss","🏆","Chapter challenge"]);return l}
-const pastL=k=>(byChap[k]||[]).filter(([y,r])=>(r[1]>1||XS[k])&&QTEXT[y]&&QTEXT[y][SUBJ[k]]&&QTEXT[y][SUBJ[k]][r[0]]).map(([y,r])=>["p",y,SUBJ[k],r[0]].join("|"));
+const pastL=k=>(byChap[k]||[]).filter(([y,r])=>(r[1]>1||k==="gmap")&&QTEXT[y]&&QTEXT[y][SUBJ[k]]&&QTEXT[y][SUBJ[k]][r[0]]).map(([y,r])=>["p",y,SUBJ[k],r[0]].join("|"));
 const doneOf=k=>{const p=(S.play||{})[k]||{};return stepsOf(k).filter(x=>x[0]==="boss"?p.boss>=60:p[x[0]])};
 const nextOf=k=>{const p=(S.play||{})[k]||{};return stepsOf(k).find(x=>x[0]==="boss"?!(p.boss>=60):!p[x[0]])};
 const setStep=(k,id,v)=>{S.play=S.play||{};const p=S.play[k]=S.play[k]||{};p[id]=id==="boss"?Math.max(v,p.boss||0):1;played();save();drawTrail()};
@@ -2762,7 +2762,7 @@ else if((XS[k]||[]).some(x=>x[0]===id))l=shuf(XS[k].find(x=>x[0]===id)[3]).map(i
 else if(id==="exam")l=shuf(examL(k).map((_,i)=>({key:`e|${k}|${i}`})));
 else if(id==="slip")l=shuf(slipL(k).map((_,i)=>({key:`s|${k}|${i}`})));
 else if(id==="past")l=shuf(pastL(k).slice(0,12)).slice(0,3).map(key=>({key}));
-else{const cs=shuf(h.c).sort((a,b)=>starLv(b.id)-starLv(a.id)),ex=shuf(examL(k).map((_,i)=>`e|${k}|${i}`)).slice(0,3),sl=shuf(slipL(k).map((_,i)=>`s|${k}|${i}`)).slice(0,1),nu=shuf(numL(k).map((_,i)=>`n|${k}|${i}`)).slice(0,1),xs=shuf(xsOf(k)).slice(0,5),m=10-ex.length-sl.length-nu.length-xs.length;l=shuf([...ex,...sl,...nu,...xs,...shuf(cs.slice(0,m*2)).slice(0,m).map(c=>"c|"+c.id)]).map(key=>({key}))}
+else{const cs=shuf(h.c).sort((a,b)=>starLv(b.id)-starLv(a.id)),ex=shuf(examL(k).map((_,i)=>`e|${k}|${i}`)).slice(0,3),sl=shuf(slipL(k).map((_,i)=>`s|${k}|${i}`)).slice(0,1),nu=shuf(numL(k).map((_,i)=>`n|${k}|${i}`)).slice(0,1),xs=shuf(xsOf(k).filter(x=>!x.includes("|draw."))).slice(0,k==="gmap"?5:3),m=10-ex.length-sl.length-nu.length-xs.length;l=shuf([...ex,...sl,...nu,...xs,...shuf(cs.slice(0,m*2)).slice(0,m).map(c=>"c|"+c.id)]).map(key=>({key}))}
 runQ(st,l,(sc,n,miss)=>{if(id==="boss"){const pc=Math.round(sc/n*100),m=MEDAL(pc);setStep(k,id,pc);if(m)cheer(`${m} ${h.t}`);return end(m?`${m} ${pc>=100?"Gold":pc>=80?"Silver":"Bronze"} medal! ${sc} out of ${n}`:`${sc} out of ${n}`,(pc>=100?"Every answer was right the first time.":m?"Get more right the first time for a better medal: 8 of 10 is silver, 10 of 10 is gold.":"You need 6 of 10 for a medal. Look at the parts you missed, then try again.")+back(miss),!!m)}
 setStep(k,id);cheer("Step done!");end(id==="past"?`You got ${sc} of ${n}`:`${sc} of ${n} right the first time`,(sc===n?"Well done.":id==="past"?"Look at the answers to the others once more.":"You went back to the ones you missed. That is how they stick.")+back(miss))})}
 /* shows cards to read and questions to answer. A missed question is asked again before the end. Only the first try counts. */
@@ -4019,12 +4019,12 @@ const malp=()=>pa("M250 106C270 96 330 96 350 106C374 130 380 160 366 196C350 24
 /* ==== labels and pictures ==== */
 const NL=[["Afferent|arteriole","l",70,72,63],["Glomerulus","l",136,152,98],["Efferent|arteriole","l",190,109,113],["Bowman’s|capsule","l",250,152,133],["Blood|capillaries","l",314,282,300],["Loop of|Henle","l",372,302,342],["Collecting|duct","r",290,472,280]];
 const top2=(x,t,a,b)=>lead(x,42,a,b)+`<text class="m" x="${x}" y="18">${t.split("|").map((w,j)=>`<tspan x="${x}" dy="${j?18:0}">${w}</tspan>`).join("")}</text>`;
-const nephL=()=>NP(NL,425,48,"","A nephron, labelled").replace("</svg>",top2(262,"Proximal|convoluted tubule",282,109)+top2(430,"Distal|convoluted tubule",418,121)+"</svg>");
+const nephL=()=>NP(NL,425,48,"","A nephron, labelled").replace("</svg>",top2(262,"Proximal|convoluted tubule",282,109)+top2(430,"Distal|convoluted tubule",418,151)+"</svg>");
 const num=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="14" style="fill:#ffe34d;stroke:#111;stroke-width:2"/><text x="${x}" y="${y+6}" class="m" style="fill:#111;font-size:18px;font-weight:800">${t}</text>`;
 const steps3=()=>svg(600,400,mv(-20,0,neph({net:0}),0,.95)+arr(170,86,0,20)+arr(238,118,90,24)+arr(362,140,-90,20)+num(170,40,1)+num(212,140,2)+num(390,150,3)+lab([["1 Ultrafiltration","r",60],["blood is filtered","r",80],["2 Selective","r",150],["reabsorption","r",170],["useful things","r",190],["go back","r",210],["3 Tubular","r",280],["secretion","r",300],["last wastes","r",320],["are added","r",340]],0,0,1,120,458),"A nephron with the three steps of urine formation");
 const MLB=[["Afferent|arteriole|(wide)","l",40,226,40],["Glomerulus","l",196,274,176],["Bowman’s|capsule","l",290,212,240],["Efferent|arteriole|(narrow)","r",40,374,45],["Capsular|space","r",170,394,186],["Start of the|PCT","r",296,302,318]];
 const malpF=l=>svg(600,346,mv(0,4,malp()+arr(237,50,46)+arr(420,13,-30))+lab(l,0,4,1,130,470),l===MLB?"Malpighian capsule, labelled":"A part of a nephron with numbered parts");
-const KLS=[["Renal|cortex","l",70,166,104],["Renal|medulla","l",166,180,166],["Renal|artery","r",92,448,119],["Renal|vein","r",150,448,145],["Pelvis","r",206,346,176],["Ureter","r",280,414,276],["Renal|pyramid","l",272,216,246]];
+const KLS=[["Renal|cortex","l",70,166,104],["Renal|medulla","l",166,180,166],["Renal|artery","r",92,448,119],["Renal|vein","r",150,448,145],["Pelvis","r",206,328,174],["Ureter","r",280,414,276],["Renal|pyramid","l",272,216,246]];
 const klsF=()=>svg(600,336,mv(18,0,kid())+lab(KLS,18,0,1,118,490),"A kidney cut lengthwise, labelled");
 const USL=[["Right|kidney","l",74,162,104],["Renal|artery","l",150,262,99],["Ureter","l",226,238,226],["Urinary|bladder","l",306,262,322],["Urethra","l",386,298,388],["Inferior|vena cava","l",20,284,26],["Aorta","r",30,316,30],["Left|kidney","r",80,434,92],["Renal|vein","r",150,350,105],["Ureter","r",226,361,226],["Sphincter","r",372,312,367]];
 const usF=()=>svg(600,404,urinary()+lab(USL,0,0,1,130,470),"The urinary system from the front, labelled");
@@ -4107,7 +4107,7 @@ const panel=lv.map(([t,c,h],j)=>{const x=424+j*44;return box(x-14,n(200-h*120),2
 const pic=mv(-18,4,neph()+(z?`<circle cx="${z[0]}" cy="${z[1]}" r="19" style="fill:#ffe34d;stroke:#111;stroke-width:2.5"/><text x="${z[0]}" y="${z[1]+8}" class="m" style="fill:#111;font-size:24px;font-weight:800">?</text>`:dropAt(f,k===5?col:"#f2b705",13)),0,S);
 return[svg(600,330,(z?mv(98,0,pic):pic+panel),z?z[2]:STG[k][0]),z?(s.m||z[2])+(s.n?` <span class="mute">Score: ${s.sc} of ${s.n}</span>`:""):`<b>${STG[k][0]}.</b> ${STG[k][1]}${k===5?{Normal:" It is pale yellow.","Very little":" You drank little, so more water was taken back: little, dark urine.","A lot":" You drank a lot, so less water was taken back: more, pale urine."}[v.w]:""} <span class="mute">The bars show the idea, not exact amounts.</span>`]}};
 /* ==== picture notes ==== */
-Object.assign(PIX,{bkidney_sys:usF,bkidney_sysq:usQ,bkidney_ls:klsF,bkidney_neph:nephL,bkidney_neph0:()=>NP([],400,14,"","A nephron with its blood capillaries"),bkidney_nephq:()=>NP([["1","l",200,140,130],["2","r",250,472,240]],400,14,"","A structure from a kidney with parts 1 and 2"),bkidney_malp:()=>malpF(MLB),bkidney_malpq:()=>malpF([["1","l",36,214,33],["2","r",36,388,33],["3","r",166,332,166],["4","r",216,413,206],["X","r",326,302,320]]),bkidney_steps:steps3,bkidney_org:organs,bkidney_season:season});
+Object.assign(PIX,{bkidney_sys:usF,bkidney_sysq:usQ,bkidney_ls:klsF,bkidney_ls0:()=>svg(600,336,mv(18,0,kid()),"A kidney cut lengthwise"),bkidney_neph:nephL,bkidney_neph0:()=>NP([],400,14,"","A nephron with its blood capillaries"),bkidney_nephq:()=>NP([["1","l",200,140,130],["2","r",250,472,240]],400,14,"","A structure from a kidney with parts 1 and 2"),bkidney_malp:()=>malpF(MLB),bkidney_malpq:()=>malpF([["1","l",36,214,33],["2","r",36,388,33],["3","r",166,332,166],["4","r",216,413,206],["X","r",326,302,320]]),bkidney_steps:steps3,bkidney_org:organs,bkidney_season:season});
 VIS.bkidney=[["bkidney_sys","1. The urinary system","Two kidneys, two ureters, one bladder, one urethra. The right kidney is a little lower."],["bkidney_ls","2. A kidney, cut lengthwise","Dots in the cortex, stripes in the medulla, and the pelvis in the centre."],["bkidney_neph","3. One nephron","The two twisted tubules are in the cortex. The loop of Henle dips into the medulla."],["bkidney_malp","4. Malpighian capsule","Wide pipe in, narrow pipe out. The knot is the glomerulus. The cup is Bowman’s capsule."],["bkidney_steps","5. How urine is made","Filter, take back, add the last wastes."],["bkidney_season","6. Summer and winter","Water leaves as sweat or as urine. The kidney keeps the balance."]];
 WHY.push(["bkidney","bkidney_malpq","Which is the afferent arteriole, 1 or 2? How can you tell?","It is 1. It is wider, and the arrow shows blood going in."],["bkidney","bkidney_nephq","What is the liquid in part 2 called, and which waste is there most of?","It is urine. The main nitrogenous waste in it is urea."],["bkidney","bkidney_sysq","What is part 4, and what does it do?","The sphincter. It is a ring of muscle that opens and closes the way out of the bladder."],["bkidney","bkidney_season","Why is there less urine in summer?","We lose much water as sweat, so the kidneys take back more water from the tubules."],["bkidney","bkidney_org","What does each of these organs excrete?","Lungs: carbon dioxide and water vapour. Kidneys: urine with urea. Skin: sweat."]);
 EXAM.push(["bkidney","bkidney_malpq","What happens in the part marked 3?",["Ultrafiltration","Selective reabsorption","Tubular secretion","Micturition"],"Part 3 is the glomerulus, a knot of capillaries.|Blood is filtered there under high pressure: ultrafiltration."],
@@ -4159,7 +4159,7 @@ s+=pth("M118 108C104 110 94 120 98 130C104 140 122 138 130 130C132 122 128 112 1
 return s};
 const BX=163,BY=22,BS=1.02,bp=k=>[BX+PT[k][0]*BS,BY+PT[k][1]*BS];
 const brPic=(l,o={})=>svg(600,o.H||310,mv(BX,BY,brain(o),0,BS)+(l?lab(l.map(([t,k,s,Y,X])=>[t,...(Array.isArray(k)?k:bp(k)),s,Y,X])):""),o.alt||"The brain cut down the middle, front on the left");
-const BL=[["Cerebrum",[190,92],"l",60],["Corpus|callosum",[236,104],"l",104],["Hypothalamus","hypothalamus","l",168,142],["Pituitary|gland","pituitary","l",200,142],["Pons","pons","l",250],["Thalamus","thalamus","r",36,466],["Cerebellum","cerebellum","r",240],["Medulla|oblongata","medulla","r",272,390],["Spinal cord","cord","l",298,200]];
+const BL=[["Cerebrum",[190,92],"l",60],["Corpus|callosum",[247,106],"l",104],["Hypothalamus","hypothalamus","l",168,142],["Pituitary|gland","pituitary","l",200,142],["Pons","pons","l",250],["Thalamus","thalamus","r",36,466],["Cerebellum","cerebellum","r",240],["Medulla|oblongata","medulla","r",272,390],["Spinal cord","cord","l",298,200]];
 /* ---- brain from the side ---- */
 const OUT="M34 134C4 122 -2 72 38 36C80 0 188 -10 242 24C290 52 308 108 284 144C272 162 246 164 226 164C200 178 164 192 130 184C106 178 92 162 96 148C76 154 50 146 34 134Z";
 const GYR=["M96 148C112 130 140 126 164 120C184 116 200 108 214 94","M120 12C132 34 112 48 128 70C136 82 128 96 138 108","M146 6C160 30 142 46 156 66C164 80 156 92 166 104","M30 60C48 58 50 74 68 70C84 66 84 84 100 82","M22 96C40 92 44 108 62 102C78 98 84 112 104 106","M58 28C62 44 80 40 82 56","M88 14C90 30 104 32 104 48","M46 132C58 122 72 130 86 124","M112 164C130 152 146 164 164 150C180 140 196 150 212 136","M136 176C152 166 170 174 188 160","M178 12C186 26 176 38 190 52C200 62 192 74 202 84","M212 16C210 32 228 38 222 54C218 68 234 70 230 84","M252 36C246 50 262 58 256 74","M280 84C262 84 260 98 244 98C232 98 230 110 218 112","M290 120C274 116 264 130 246 124C236 120 230 130 222 128","M262 150C256 140 244 144 236 150","M176 136C186 128 196 130 206 122","M180 80C184 88 180 94 186 100"];
@@ -4265,7 +4265,7 @@ d:(v,s)=>{if(v.k[0]==="B"){const all=s.n>4,on=RP.map((_,k)=>k<s.n?1:0);return[sv
 const J=JB[s.j],d=s.a>=0;return[svg(600,250,mv(150,4,brain({h:d?J[0]:""}),0,.93)+(d?lab([[J[1].replace(" ","|"),150+PT[J[0]][0]*.93,4+PT[J[0]][1]*.93,PT[J[0]][0]>145||J[0]==="medulla"?"r":"l",J[0]==="cerebellum"?170:J[0]==="medulla"?225:J[0]==="pons"?200:J[0]==="hypothalamus"?160:40,PT[J[0]][0]>145||J[0]==="medulla"?445:140]]):""),"The brain cut down the middle"),`<b>Job:</b> ${J[2][s.w]}. `+(d?`${s.a===s.j?"✅ Yes, it is the":"❌ Not this time. It is the"} <b>${J[1].toLowerCase()}</b>.`:"Which part does it?")+(s.q?` <span class="mute">Score: ${s.sc} of ${s.q}</span>`:"")]}};
 /* ---- picture notes and picture cards ---- */
 const OL=[["Cerebrum",250,60,"l",40],["Cerebellum",400,212,"r",240],["Pons",300,212,"l",226],["Medulla|oblongata",328,250,"l",262,230]];
-Object.assign(PIX,{bnerve_neu:()=>neuPic(),bnerve_neu0:()=>neuPic(0),bnerve_brain:()=>brPic(BL),bnerve_out:()=>outPic(OL,"The brain seen from the left side, labelled"),bnerve_cord:()=>cordPic(CL,"A section of the spinal cord, labelled"),bnerve_arc:()=>arcPic(AL,{alt:"Reflex arc, labelled"}),bnerve_syn:synPic,bnerve_men:menPic,bnerve_mat:matPic,bnerve_kinds:kinds,
+Object.assign(PIX,{bnerve_neu:()=>neuPic(),bnerve_neu0:()=>neuPic(0),bnerve_brain:()=>brPic(BL),bnerve_brain0:()=>brPic([]),bnerve_out:()=>outPic(OL,"The brain seen from the left side, labelled"),bnerve_cord:()=>cordPic(CL,"A section of the spinal cord, labelled"),bnerve_arc:()=>arcPic(AL,{alt:"Reflex arc, labelled"}),bnerve_syn:synPic,bnerve_men:menPic,bnerve_mat:matPic,bnerve_kinds:kinds,
 bnerve_cord_blank:()=>cordPic([]),bnerve_arc_blank:()=>arcPic(AN,{alt:"A section of the spinal cord with parts 1, 2 and 3 marked",x:E(570,64,"📌",34)}),
 bnerve_out_blank:()=>outPic([["A",236,70,"l",40],["B",380,190,"r",240],["C",324,254,"l",272,240]],"The outside of the brain with parts A, B and C marked"),
 bnerve_brain_a:()=>brPic([["A","cerebellum","r",240]],{alt:"The brain cut down the middle, with one part marked A"}),
@@ -4329,7 +4329,7 @@ return pth("M92 28C116 34 134 44 152 58L140 82C122 68 104 60 84 54Z","#f3dc9a")+
 +ell(83,0,2.6,7,YEL,1.2)};
 const EX=292,EY=168,ES=1.3,ep=(x,y)=>[EX+x*ES,EY+y*ES];
 const eyePic=(l,alt)=>svg(600,330,mv(EX,EY,eye(),0,ES)+lab(l),alt||"The eye cut from front to back, front on the left");
-const EL=[["Suspensory|ligament",...ep(-68,-41),"l",24,196],["Ciliary body",...ep(-60,-57),"r",22,220],["Conjunctiva",...ep(-104,-41),"l",92],["Iris",...ep(-86,-32),"l",118,112],["Cornea",...ep(-107,-10),"l",146],["Aqueous|humour",...ep(-98,6),"l",178],["Pupil",...ep(-89,6),"l",226],["Lens",...ep(-70,14),"l",256,140],["Vitreous|humour",...ep(0,40),"l",290,150],["Sclera",...ep(66,-73),"r",40,410],["Choroid",...ep(80,-41),"r",74,440],["Retina",...ep(81,-22),"r",108,450],["Yellow spot",...ep(83,0),"r",142,454],["Blind spot",...ep(86,38),"r",176,470],["Optic nerve",...ep(142,68),"r",306,446]];
+const EL=[["Suspensory|ligament",...ep(-68,-41),"l",24,196],["Ciliary body",...ep(-60,-57),"r",22,220],["Conjunctiva",...ep(-104,-41),"l",92],["Iris",...ep(-86,-32),"l",118,112],["Cornea",...ep(-110.5,-10),"l",146],["Aqueous|humour",...ep(-98,6),"l",178],["Pupil",...ep(-89,6),"l",226],["Lens",...ep(-70,14),"l",256,140],["Vitreous|humour",...ep(0,40),"l",290,150],["Sclera",...ep(64,-71.5),"r",40,410],["Choroid",...ep(80,-41),"r",74,440],["Retina",...ep(81,-22),"r",108,450],["Yellow spot",...ep(83,0),"r",142,454],["Blind spot",...ep(86,38),"r",176,470],["Optic nerve",...ep(142,68),"r",306,446]];
 /* ---- ray diagrams that obey the lens formula; lens of the eye at x = XL, glasses GAP in front of it ---- */
 const XL=330,GAP=90,F0=120,HY=30;
 /* n0 = strength that puts it right; below 0 short sight, above 0 long sight, 0 normal */
@@ -4443,7 +4443,7 @@ return[svg(600,250,sight(k,s.m,v.w,128)+T(XL-GAP,70,name,"m a")+`<text x="70" y=
 off===0?`✅ <b>Clear!</b> The rays meet exactly on the retina. ${k==="short"?"Short sight (myopia) needs a concave lens.":"Long sight (hyperopia) needs a convex lens."} Try the next patient.`:`${PEO[k][s.j]} Move the slider. ${v.w!==0&&Math.sign(v.w)!==Math.sign(go)?"❌ This lens makes it worse. Try the other kind.":front2?`The rays meet <b>in front of</b> the retina. ${v.w!==0?(k==="short"?"Make the lens a little stronger.":"Too strong. Go back a little."):""}`:`The rays would meet <b>behind</b> the retina. ${v.w!==0?(k==="short"?"Too strong. Go back a little.":"Make the lens a little stronger."):""}`}`]}};
 /* ---- picture notes and picture cards ---- */
 const LS=[["Image in front|of the retina",450,112,"l",218,330],["Retina",502,96,"r",50,530]],LL=[["Image behind|the retina",450,112,"r",196,462],["Retina",412,92,"r",50,430]];
-Object.assign(PIX,{bsense_eye:()=>eyePic(EL,"The eye cut from front to back, labelled"),bsense_ear:()=>earPic(RL,"The ear, labelled",330),bsense_ear0:()=>earPic([]),bsense_ext:extPic,bsense_acc:accPic,bsense_dim:dimPic,bsense_rc:rcPic,bsense_cor:cortPic,
+Object.assign(PIX,{bsense_eye:()=>eyePic(EL,"The eye cut from front to back, labelled"),bsense_eye0:()=>eyePic([]),bsense_ear:()=>earPic(RL,"The ear, labelled",330),bsense_ear0:()=>earPic([]),bsense_ext:extPic,bsense_acc:accPic,bsense_dim:dimPic,bsense_rc:rcPic,bsense_cor:cortPic,
 bsense_my0:()=>sightPic("short",null,0,"An eye with rays that meet inside it"),bsense_my1:()=>sightPic("short",-5,0,"An eye with a lens in front of it"),bsense_hy0:()=>sightPic("long",null,0,"An eye with rays that would meet beyond it"),
 bsense_my:()=>sightPic("short",null,T(20,60,"Rays from a far object")+T(20,30,"Myopia, without glasses","a")+lab(LS),"Myopia: rays meet in front of the retina",250),
 bsense_myc:()=>sightPic("short",-5,T(20,30,"Myopia, corrected","a")+T(240,52,"Concave lens","m")+lab([["Image on|the retina",505,112,"l",218,450]]),"Myopia corrected with a concave lens",250),
@@ -4592,7 +4592,7 @@ act:(x,v,s)=>{if(x==="go"){let k;do k=Math.floor(Math.random()*DIS.length);while
 d:(v,s)=>{if(s.a>=0){const d=DIS[s.a];return[scene(d[0],d[1],1),`${d[2][1]} ${s.m||"<b>Which disorder is it?</b>"}`+(s.n?` <span class="mute">Score: ${s.sc} of ${s.n}</span>`:"")]}
 const x=v.v,e=HS[v.h],r=x<-.3?e[1]:x>.3?e[2]:0;return[scene(v.h,x),r?`<b>Too ${x<0?"little":"much"}${r[0]?": "+r[0]:""}.</b> ${r[1]}`:`<b>Normal level.</b> ${e[3]} Slide up or down to see what goes wrong.`]}};
 /* ---- picture notes and picture cards ---- */
-Object.assign(PIX,{bhormone_body:()=>map(["Pituitary","Thyroid","Adrenal","Pancreas"]),bhormone_names:()=>map(["Pituitary","Thyroid","Adrenal|glands","Pancreas","Ovaries","Testes"]),bhormone_abc:()=>map(["(a)","(b)","(c)","(d)","(e)","(f)"],"Outline of the body with glands marked a to f"),bhormone_thy:()=>thyroid(1),bhormone_thyq:()=>thyroid(0),bhormone_pit:()=>pitu(1),bhormone_pitq:()=>pitu(0),bhormone_adr:adren,bhormone_pan:panc,bhormone_exen:exen,bhormone_loop:loop,bhormone_goitre:goit,bhormone_two:two});
+Object.assign(PIX,{bhormone_body:()=>map(["Pituitary","Thyroid","Adrenal","Pancreas"]),bhormone_body0:()=>svg(600,340,mv(240,10,body())+box(392,160,100,62,"none",'rx="6" class="p"')+ovs(442,187)+T(442,154,"in a female","m s")+box(392,262,100,56,"none",'rx="6" class="p"')+tes(442,290)+T(442,256,"in a male","m s"),"Outline of the body showing the endocrine glands"),bhormone_names:()=>map(["Pituitary","Thyroid","Adrenal|glands","Pancreas","Ovaries","Testes"]),bhormone_abc:()=>map(["(a)","(b)","(c)","(d)","(e)","(f)"],"Outline of the body with glands marked a to f"),bhormone_thy:()=>thyroid(1),bhormone_thyq:()=>thyroid(0),bhormone_pit:()=>pitu(1),bhormone_pitq:()=>pitu(0),bhormone_adr:adren,bhormone_pan:panc,bhormone_exen:exen,bhormone_loop:loop,bhormone_goitre:goit,bhormone_two:two});
 VIS.bhormone=[["bhormone_body","Where the glands are","One in the head, one in the neck, and two kinds in the abdomen. Learn the exact place of each."],["bhormone_pit","The pituitary has two lobes","The back lobe gives only ADH and oxytocin. All the others come from the front lobe."],["bhormone_thy","The thyroid gland","A butterfly in front of the windpipe, just below the larynx."],["bhormone_adr","The adrenal gland","A cap on the kidney. Outer cortex, inner medulla."],["bhormone_pan","The pancreas does two jobs","The duct carries digestive juice. The islets send hormones into the blood."],["bhormone_exen","Endocrine or exocrine?","Look for the duct. No duct means endocrine."],["bhormone_loop","Feedback with TSH","TSH switches the thyroid on. Thyroxine switches TSH down."],["bhormone_two","Two kinds of goitre","The neck is swollen in both. Look at the eyes."]];
 WHY.push(["bhormone","bhormone_thyq","Name this gland. Where is it?","The thyroid gland. It is in front of the neck, just below the larynx, on either side of the windpipe."],["bhormone","bhormone_pitq","Why is this gland called the master gland?","Its tropic hormones control other endocrine glands, such as the thyroid and the adrenal cortex."],["bhormone","bhormone_goitre","Name this disorder and its cause.","Exophthalmic goitre. It is caused by too much thyroxine."],["bhormone","bhormone_adr","Which part makes adrenaline, the outer or the inner part?","The inner part, called the medulla. The outer cortex makes cortical hormones."],["bhormone","bhormone_exen","How can you tell which gland is endocrine?","It has no duct. Its hormone goes straight into the blood."],["bhormone","bhormone_loop","What happens to TSH when there is a lot of thyroxine?","The pituitary makes less TSH. This is negative feedback."]);
 EXAM.push(["bhormone","bhormone_goitre","What causes the condition shown?",["Too much thyroxine","Too little thyroxine","Too little iodine","Too much insulin"],"The neck is swollen and the eyes bulge: exophthalmic goitre.|That comes from too much thyroxine. Lack of iodine gives a swollen neck with normal eyes."],
@@ -5040,6 +5040,178 @@ EXAM.push(["bpollute","","Which pair is wrongly matched?",["Carbon dioxide: ozon
 IDEA["bpollute29"]="You can sort clothes by owner or by washing: Dad’s shirt, or hand wash only. One shirt can have both labels. Waste is also sorted in two ways, by its source and by its rotting.";
 Object.assign(PICOF,{bpollute1:"bpollute_air",bpollute4:"bpollute_water",bpollute8:"bpollute_noise",bpollute12:"bpollute_bins",bpollute13:"bpollute_bins",bpollute15:"bpollute_ghe",bpollute16:"bpollute_warm",bpollute17:"bpollute_acid",bpollute18:"bpollute_acid",bpollute19:"bpollute_oz"});
 }
+
+/* ==== picture games in Play and learn: touch the part, write its name, match the job, draw it on paper ====
+PG[picture] = {k: chapter, n: name in the titles, pic: PIX name without labels, full: PIX name with labels, at: [x, y, scale] of the drawing, z: crop without the empty edges, parts: {id: part}}
+part = {n: exam name, p: [x, y] a point on it, q: [x, y] where the "?" stands (picture units), r: [shapes] that count as a touch, j: [jobs], a: [other right names], s: [names that are close, but not the one to write in the exam], z: crop that shows it larger, dot: size of the pointer dot on a tiny part}
+shape: [x, y, radius] circle, [x1, y1, x2, y2, half width] thick line, [[x, y], ...] filled outline, or a function (x, y) => distance. All in the units of the drawing.
+The points are the same as in the label lists of the *_late.js files. After a drawing changes, change them here too.
+Item ids (bblood: "heart.touch.aorta") are saved in the browser: never rename one. */
+{const PG={},{dc}=AX,SEG=([a,b,c,d,r],x,y)=>{const X=c-a,Y=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(y-b)*Y)/(X*X+Y*Y||1)));return Math.hypot(x-a-t*X,y-b-t*Y)-r};
+const POLY=(p,x,y)=>{let c=0,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){if(p[i][1]>y!==p[j][1]>y&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;m=Math.min(m,SEG([...p[i],...p[j],0],x,y))}return c?0:m};
+const far=(r,x,y)=>Math.max(0,Math.min(...r.map(s=>typeof s==="function"?s(x,y):Array.isArray(s[0])?POLY(s,x,y):s.length===3?Math.hypot(x-s[0],y-s[1])-s[2]:SEG(s,x,y))));
+const both=l=>l.concat(l.map(s=>s.length===3?[s[0],-s[1],s[2]]:[s[0],-s[1],s[2],-s[3],s[4]]));
+/* ring between two radii, inside some angles (degrees) */
+const ring=(cx,cy,r,w,ok=()=>1)=>(x,y)=>ok(Math.atan2(y-cy,x-cx)*180/Math.PI)?Math.abs(Math.hypot(x-cx,y-cy)-r)-w:1e3;
+
+/* small parts are shown larger: the crop is [x, y, width, height] of the picture */
+const ZV=[205,170,240,165],ZN=[95,34,190,142];
+PG.heart={k:"bblood",n:"heart",pic:"bblood_blank",full:"bblood_heart",at:[130,10,1],z:[78,0,446,374],parts:{
+svc:{n:"Superior vena cava",p:[80,44],q:[100,40],r:[[80,14,80,132,16]],j:["Brings deoxygenated blood from the upper part of the body to the heart"],a:["anterior vena cava","precaval vein","precaval"],s:["svc"]},
+ivc:{n:"Inferior vena cava",p:[80,325],q:[100,335],r:[[80,232,80,346,16]],j:["Brings deoxygenated blood from the lower part of the body to the heart"],a:["posterior vena cava","postcaval vein","postcaval"],s:["ivc"]},
+ra:{n:"Right atrium",p:[58,180],q:[100,190],r:[[[56,130],[46,160],[50,210],[66,230],[104,234],[116,224],[138,194],[138,165],[128,138],[114,126],[96,118],[70,118]]],j:["Upper chamber that receives deoxygenated blood from the body"],s:["right auricle"]},
+tri:{n:"Tricuspid valve",p:[112,246],q:[222,300],z:ZV,r:[[98,236,128,250,8],[136,194,158,226,8]],j:["Stops blood from going back from the right ventricle into the right atrium"],a:["right atrioventricular valve","tricuspid"]},
+rv:{n:"Right ventricle",p:[164,262],q:[100,290],r:[[[96,236],[132,194],[146,196],[174,190],[180,215],[200,265],[226,318],[170,300],[124,275]]],j:["Lower chamber that pumps deoxygenated blood to the lungs"]},
+semi:{n:"Semilunar valves",p:[160,188],p2:[198,191],q:[250,188],z:ZV,r:[[147,192,173,191,9],[184,203,212,188,9]],j:["Stop blood from going back from the big arteries into the ventricles"],a:["semilunar valve","semi lunar valves"]},
+pa:{n:"Pulmonary artery",p:[318,104],q:[505,85],r:[[162,170,172,135,13],[172,135,195,114,13],[195,114,236,105,14],[236,105,334,104,14],[12,106,60,107,12],[98,106,125,106,10]],j:["Carries deoxygenated blood from the heart to the lungs"],s:["pulmonary trunk"]},
+pv:{n:"Pulmonary veins",p:[318,150],p2:[318,176],q:[505,170],r:[[296,150,334,150,10],[296,176,334,176,10],[12,136,50,136,9],[12,162,46,162,9]],j:["Bring oxygenated blood from the lungs to the heart"],a:["pulmonary vein"]},
+la:{n:"Left atrium",p:[262,165],q:[505,215],r:[[[226,134],[262,120],[296,142],[302,170],[288,204],[250,206],[234,200],[222,175]]],j:["Upper chamber that receives oxygenated blood from the lungs"],s:["left auricle"]},
+bi:{n:"Bicuspid valve",p:[283,216],q:[430,190],z:ZV,r:[[230,199,238,232,8],[288,196,280,230,8]],j:["Stops blood from going back from the left ventricle into the left atrium"],a:["mitral valve","left atrioventricular valve","bicuspid"]},
+lv:{n:"Left ventricle",p:[266,250],q:[505,285],r:[[[184,202],[212,187],[232,198],[286,194],[298,225],[287,280],[250,322],[235,300],[215,250]]],j:["Lower chamber with the thickest wall. It pumps oxygenated blood to the whole body"]},
+aorta:{n:"Aorta",p:[214,58],q:[505,40],r:[[193,166,195,184,9],[146,134,146,104,10],[150,122,146,104,16],[146,104,162,68,18],[162,68,190,55,18],[190,55,222,66,18],[222,66,232,76,17],[160,62,152,18,9],[190,52,190,10,9],[218,60,227,18,9]],j:["Carries oxygenated blood from the heart to the whole body"]},
+sep:{n:"Septum",p:[212,262],q:[330,318],z:ZV,r:[[180,202,196,228,7],[196,228,212,262,7],[212,262,233,312,7]],j:["Wall that keeps oxygenated and deoxygenated blood apart"],a:["interventricular septum","ventricular septum"]},
+cord:{n:"Chordae tendineae",p:[240.5,262],q:[390,318],z:ZV,r:[[280,230,279,256,7],[238,232,243,294,7],[128,250,150,266,7],[158,226,186,288,7]],j:["Strings that stop the flaps of the cuspid valves from turning over"],a:["chordae tendinae","chordae tendinea","chorda tendinea","tendinous cords"]},
+pap:{n:"Papillary muscles",p:[184,299],q:[270,320],z:ZV,r:[[146,277,10],[184,299,10],[241,308,10],[290,262,10]],j:["Small muscles on the ventricle walls that hold the strings of the valves"],a:["papillary muscle"]}}};
+
+const KR=(x,y)=>Math.hypot((x-304)/174,(y-166)/147),KA=(x,y)=>Math.abs(Math.atan2(y-166,x-304))>1;
+PG.kidney={k:"bkidney",n:"kidney",pic:"bkidney_ls0",full:"bkidney_ls",at:[18,0,1],z:[74,0,476,336],parts:{
+cortex:{n:"Renal cortex",p:[166,104],q:[95,65],r:[(x,y)=>KA(x,y)?Math.max(.76-KR(x,y),KR(x,y)-1)*150:1e3],j:["Outer part of the kidney. It has the Malpighian capsules"],a:["cortex"]},
+medulla:{n:"Renal medulla",p:[180,166],q:[95,180],r:[(x,y)=>KA(x,y)?Math.max(.38-KR(x,y),KR(x,y)-.74)*150:1e3],j:["Inner part of the kidney. It has the loops of Henle"],a:["medulla"],s:["renal pyramid","renal pyramids"]},
+artery:{n:"Renal artery",p:[448,119],q:[530,75],r:[[352,122,462,118,9]],j:["Brings oxygenated blood with more urea into the kidney"]},
+vein:{n:"Renal vein",p:[448,145],q:[530,160],r:[[352,146,462,146,10]],j:["Takes away deoxygenated blood with less urea"]},
+pelvis:{n:"Pelvis",p:[324,172],q:[530,215],r:[[322,172,25],[322,172,372,178,11]],j:["Wide start of the ureter. It collects the urine from the pyramids"],a:["renal pelvis"]},
+ureter:{n:"Ureter",p:[414,276],q:[530,285],r:[[396,198,413,245,10],[413,245,416,326,10]],j:["Carries urine to the urinary bladder"]}}};
+PG.nephron={k:"bkidney",n:"nephron",pic:"bkidney_neph0",full:"bkidney_neph",at:[56,14,.9],z:[30,0,546,400],parts:{
+aff:{n:"Afferent arteriole",p:[72,63],q:[150,48],z:ZN,r:[[60,62,90,66,9],[90,66,132,85,9]],j:["Wider vessel that brings blood into the glomerulus"]},
+glom:{n:"Glomerulus",p:[152,98],q:[268,50],z:ZN,r:[[158,94,27]],j:["Knot of capillaries where blood is filtered under high pressure"]},
+eff:{n:"Efferent arteriole",p:[109,113],q:[112,150],z:ZN,r:[[130,104,104,122,7]],j:["Narrower vessel that takes blood out of the glomerulus"]},
+bow:{n:"Bowman’s capsule",p:[152,133],q:[250,160],z:ZN,r:[ring(160,94,38,6)],j:["Cup that receives the liquid filtered from the blood"]},
+pct:{n:"Proximal convoluted tubule",p:[282,109],q:[250,24],r:[[205,90,222,74,8],[222,74,246,60,8],[246,60,262,85,8],[262,85,274,108,8],[274,108,292,88,8],[292,88,308,68,8],[308,68,311,95,8],[311,95,302,138,8]],j:["Twisted part near the capsule, where glucose is taken back"],a:["proximal tubule"],s:["pct"]},
+loop:{n:"Loop of Henle",p:[302,330],q:[150,365],r:[[300,172,300,332,9],[300,332,318,356,9],[318,356,336,332,9],[336,332,336,172,9]],j:["U-shaped tube that dips into the medulla and takes back water"],a:["henle loop","henles loop"]},
+dct:{n:"Distal convoluted tubule",p:[402,115],q:[430,24],r:[[337,150,350,114,8],[350,114,358,94,8],[358,94,372,72,8],[372,72,388,92,8],[388,92,401,118,8],[401,118,416,96,8],[416,96,430,77,8],[430,77,460,82,8]],j:["Twisted part far from the capsule. Tubular secretion adds the last wastes here"],a:["distal tubule"],s:["dct"]},
+duct:{n:"Collecting duct",p:[472,280],q:[555,280],r:[[472,46,472,396,12]],j:["Last part of the tube. It takes the urine towards the pelvis"],a:["collecting tubule"]}}};
+
+/* the eye is small at the front and at the back, so those parts are shown larger */
+const ZF=[70,64,232,208],ZB=[322,56,206,232],ZO=[258,72,150,128];
+const SIDE=a=>Math.abs(a)>=122&&Math.abs(a)<=150;
+PG.eye={k:"bsense",n:"eye",pic:"bsense_eye0",full:"bsense_eye",at:[292,168,1.3],z:[84,24,440,300],parts:{
+conj:{n:"Conjunctiva",p:[-104,-41],q:[86,80],z:ZF,r:[(x,y)=>x<-85?Math.abs(Math.hypot(x+52.6,y)-66.5)-4:1e3,ring(0,0,104.5,4,SIDE)],j:["Thin, clear skin that covers the front of the eye and lines the eyelids"]},
+cornea:{n:"Cornea",p:[-110.5,-10],q:[86,168],z:ZF,r:[(x,y)=>x<-84?Math.abs(Math.hypot(x+52.6,y)-58)-4.5:1e3],j:["Clear front part that bends light and lets it in"]},
+iris:{n:"Iris",p:[-86,-32],q:[180,84],z:ZF,r:both([[-81,-46,-88,-19,6]]),j:["Coloured part that changes the size of the pupil"]},
+aq:{n:"Aqueous humour",p:[-98,6],q:[120,262],z:ZF,r:[[-100,-24,-100,24,7],(x,y)=>x<-91?Math.max(0,Math.hypot(x+52.6,y)-53):1e3],j:["Watery liquid between the cornea and the lens"],a:["aqueous humor"]},
+pupil:{n:"Pupil",p:[-89,6],q:[160,262],z:ZF,r:[[-88,-10,-88,10,5]],j:["Hole that lets light into the eye"]},
+cil:{n:"Ciliary body",p:[-60,-57],q:[268,80],z:ZF,r:both([[-74,-53,-54,-65,7]]),j:["Its muscles change the shape of the lens"],a:["ciliary muscle","ciliary muscles"]},
+sus:{n:"Suspensory ligaments",p:[-68,-41],q:[285,120],z:ZF,r:both([[-62,-46,-73,-33,7]]),j:["Hold the lens in place"],a:["suspensory ligament"]},
+lens:{n:"Lens",p:[-70,14],q:[262,205],z:ZF,r:[(x,y)=>(Math.hypot((x+72)/14,y/34)-1)*14],j:["Focuses light on the retina"],a:["crystalline lens"]},
+vit:{n:"Vitreous humour",p:[0,40],q:[110,300],r:[[10,0,68],[-25,0,40]],j:["Jelly between the lens and the retina"],a:["vitreous humor"]},
+sclera:{n:"Sclera",p:[64,-71.5],q:[508,76],z:ZB,r:[ring(0,0,96,4.2,a=>Math.abs(a)<120&&!(a>16&&a<32))],j:["Tough white outer layer that protects the eye and gives it shape"]},
+choroid:{n:"Choroid",p:[80,-41],q:[508,106],z:ZB,r:[ring(0,0,89.5,2.8,a=>Math.abs(a)<120)],j:["Middle layer with many blood vessels. It nourishes the eye"]},
+retina:{n:"Retina",p:[81,-22],q:[508,136],z:ZB,r:[ring(0,0,84,3,a=>Math.abs(a)<120)],j:["Inner layer with rods and cones, where the image forms"]},
+yel:{n:"Yellow spot",p:[83,0],q:[508,168],z:ZB,r:[[83,-5,83,5,4]],j:["Place of the sharpest vision, with many cones"],a:["macula","macula lutea"],s:["fovea","fovea centralis"]},
+blind:{n:"Blind spot",p:[83,36],q:[508,204],z:ZB,r:[[87,38,8]],j:["Place with no rods or cones, where the optic nerve leaves"],a:["optic disc","optic disk"]},
+nerve:{n:"Optic nerve",p:[142,68],q:[440,276],z:ZB,r:[[110,48,146,70,13]],j:["Carries the message from the eye to the brain"]}}};
+PG.ear={k:"bsense",n:"ear",pic:"bsense_ear0",full:"bsense_ear",at:[0,0,1],parts:{
+pinna:{n:"Pinna",p:[40,110],q:[30,284],r:[[[130,128],[105,82],[66,40],[34,48],[14,95],[40,162],[55,220],[78,246],[108,235],[114,206],[128,180]]],j:["Collects sound waves"],a:["auricle"]},
+canal:{n:"Auditory canal",p:[200,140],q:[200,40],r:[[122,153,262,153,18]],j:["Leads sound waves to the ear drum"],a:["ear canal","external auditory canal","auditory meatus","external auditory meatus"]},
+drum:{n:"Tympanum",p:[290,158],q:[276,186],z:ZO,r:[[297,124,290,150,7],[290,150,287,176,7]],j:["Thin skin that vibrates when sound strikes it"],a:["ear drum","eardrum","tympanic membrane"]},
+mal:{n:"Malleus",p:[308,114],q:[296,84],z:ZO,r:[[311,110,312,124,9],[310,126,297,150,6]],j:["First ear bone. It takes the vibrations from the ear drum"],a:["hammer"]},
+inc:{n:"Incus",p:[334,116],q:[340,84],z:ZO,r:[[331,110,334,122,8],[334,122,343,146,6]],j:["Second ear bone. It passes the vibrations from the malleus to the stapes"],a:["anvil"]},
+sta:{n:"Stapes",p:[361,141.5],q:[356,186],z:ZO,r:[[351,147,371,147,10]],j:["Third ear bone. It fits into the oval window"],a:["stirrup"]},
+semi:{n:"Semicircular canals",p:[434,83],q:[530,40],r:[[412,90,26],[436,102,26]],j:["Dynamic balance, when the body turns"],a:["semicircular canal","semi circular canals"]},
+vest:{n:"Utriculus and sacculus",p:[404,156],q:[350,288],r:[[402,148,24]],j:["Static balance, when the body is still"],a:["utricle and saccule","vestibule","sacculus and utriculus"]},
+coch:{n:"Cochlea",p:[472,206],q:[555,236],r:[[462,176,46]],j:["Coiled part that turns vibrations into nerve impulses"]},
+nerve:{n:"Auditory nerve",p:[560,146],q:[565,80],r:[[514,160,592,140,12]],j:["Carries the impulses from the inner ear to the brain"],a:["cochlear nerve","vestibulocochlear nerve"]},
+eust:{n:"Eustachian tube",p:[400,248],q:[290,285],r:[[352,192,440,282,15]],j:["Keeps the air pressure equal on both sides of the ear drum"],a:["auditory tube"]}}};
+
+PG.brain={k:"bnerve",n:"brain",pic:"bnerve_brain0",full:"bnerve_brain",at:[163,22,1.02],z:[76,0,450,310],parts:{
+cer:{n:"Cerebrum",p:[26,69],q:[95,60],r:[[[22,118],[6,80],[20,48],[46,28],[100,4],[170,0],[222,18],[272,50],[294,100],[288,140],[262,162],[238,162],[206,148],[198,120],[196,90],[165,62],[132,58],[95,66],[72,90],[72,112],[92,124],[96,134],[58,134]]],j:["Intelligence, memory, thinking and voluntary actions"]},
+cc:{n:"Corpus callosum",p:[84,82],q:[95,115],r:[[77,110,79,90,8],[79,90,100,72,8],[100,72,132,66,8],[132,66,165,71,8],[165,71,187,92,8],[187,92,190,118,8]],j:["Band of nerve fibres that connects the two halves of the cerebrum"]},
+tha:{n:"Thalamus",p:[142,102],q:[505,36],r:[(x,y)=>(Math.hypot((x-143)/27,(y-103)/15)-1)*15],j:["Relays pain and pressure impulses to the cerebrum"]},
+hyp:{n:"Hypothalamus",p:[110,128],q:[95,165],r:[[115,122,16]],j:["Controls body temperature, hunger and thirst"]},
+pit:{n:"Pituitary gland",dot:1.6,p:[97,150],q:[95,210],r:[[97,150,8]],j:["Gland that hangs below the brain and controls other glands"],a:["pituitary"]},
+pons:{n:"Pons",p:[122,170],q:[95,255],r:[[136,168,162,168,17]],j:["Carries impulses between the two halves of the cerebellum"]},
+med:{n:"Medulla oblongata",p:[154,226],q:[420,288],r:[[154,206,156,234,14]],j:["Controls heartbeat and breathing"],s:["medulla"]},
+cbl:{n:"Cerebellum",p:[238,196],q:[505,235],r:[[[178,170],[184,152],[204,142],[240,147],[264,170],[258,198],[225,216],[198,211],[182,198]]],j:["Keeps the balance of the body and coordinates the voluntary muscles"]},
+cord:{n:"Spinal cord",p:[156,258],q:[220,284],r:[[156,254,156,264,13]],j:["Centre for reflexes below the neck"]}}};
+
+PG.glands={k:"bhormone",n:"glands",pic:"bhormone_body0",full:"bhormone_names",at:[0,0,1],z:[78,0,484,340],ask:"endocrine gland",parts:{
+pit:{n:"Pituitary",dot:1.4,p:[240,69],q:[345,45],r:[[240,69,7]],j:["Makes growth hormone and TSH","Gives out ADH and oxytocin"],a:["pituitary gland"]},
+thy:{n:"Thyroid",p:[251,108],q:[345,107],r:[[228,110,252,110,10]],j:["Makes the hormone that regulates basal metabolism"],a:["thyroid gland"]},
+adr:{n:"Adrenal glands",p:[206,188],q:[100,175],r:[[183,208,208,183,7],[208,183,228,206,7],[252,206,272,183,7],[272,183,297,208,7]],j:["Make adrenaline, which prepares the body for an emergency","Make the cortical hormones"],a:["adrenal","adrenal gland","adrenals","suprarenal glands","suprarenal gland"]},
+pan:{n:"Pancreas",p:[228,230],q:[100,235],r:[[222,226,253,222,9],[253,222,279,214,8]],j:["Makes insulin and glucagon","Is an endocrine and an exocrine gland in one"]},
+ova:{n:"Ovaries",p:[473,190],q:[540,190],r:[[411,190,10],[473,190,10]],j:["Make oestrogen and progesterone"],a:["ovary"]},
+tes:{n:"Testes",p:[454,291],q:[540,292],r:[[430,290,12],[454,290,12]],j:["Make testosterone"],a:["testis"]}}};
+
+/* drawings that the syllabus or the papers ask for: [title, pictures of the answer, what earns the marks] */
+const DRAW={
+av:["bblood","an <b>artery</b> and a <b>vein</b>, cut across",["bblood_av"],["Artery: thick wall and narrow lumen","Vein: thin wall and wide lumen","Three coats in both","Lumen and muscle layer labelled","“Artery” and “Vein” written below"]],
+malp:["bkidney","a <b>Malpighian capsule</b>",["bkidney_malp"],["Bowman’s capsule as a cup with a double wall","Glomerulus as a knot inside the cup","Afferent arteriole wider than the efferent","Start of the PCT at the bottom","Every label line touches its part"]],
+kidney:["bkidney","a <b>kidney, cut lengthwise</b>",["bkidney_ls"],["Cortex with dots","Medulla with striped pyramids","Pelvis that leads into the ureter","Renal artery and renal vein","Every label line touches its part"]],
+system:["bkidney","the <b>urinary system</b>",["bkidney_sys"],["Two kidneys, the right one a little lower","Two ureters that reach the bladder","Urinary bladder and urethra","Renal artery and renal vein","Every label line touches its part"]],
+myopia:["bsense","<b>myopia</b>, and how a lens corrects it",["bsense_my","bsense_myc"],["Parallel rays from a far object","First eye: rays meet in front of the retina","Second eye: a concave lens in front of the eye","Now the rays meet on the retina","Arrows on the rays, and labels"]],
+hyperopia:["bsense","<b>hyperopia</b>, and how a lens corrects it",["bsense_hy","bsense_hyc"],["Rays spread out from a near object","First eye: rays would meet behind the retina","Second eye: a convex lens in front of the eye","Now the rays meet on the retina","Arrows on the rays, and labels"]],
+neuron:["bnerve","a <b>neuron</b>",["bnerve_neu"],["Cyton with a nucleus and dendrites","One long axon","Myelin sheath in pieces, with nodes of Ranvier","Axon endings","Every label line touches its part"]],
+cord:["bnerve","the <b>spinal cord, cut across</b>",["bnerve_cord"],["Grey matter inside, like a butterfly","White matter outside","Central canal in the middle","Dorsal root with its ganglion, and ventral root","Every label line touches its part"]]};
+/* eye defects from a ray diagram: [picture, question, choices with the right one first, why] */
+const SEE={
+my:["bsense_my0","Which defect does the picture show?",["Myopia","Hyperopia","Astigmatism","Cataract"],"Parallel rays from a far object meet in front of the retina. That is myopia."],
+mylens:["bsense_my0","Which lens corrects this defect?",["Concave lens","Convex lens","Cylindrical lens"],"This is myopia. A concave lens spreads the rays a little, so that they meet further back, on the retina."],
+mycause:["bsense_my0","What can cause this defect?",["The eyeball is too long","The eyeball is too short","The lens has become cloudy"],"In myopia the eyeball is too long, or the lens is too curved."],
+hy:["bsense_hy0","Which defect does the picture show?",["Hyperopia","Myopia","Astigmatism","Cataract"],"Rays from a near object would meet behind the retina. That is hyperopia, also called hypermetropia."],
+hylens:["bsense_hy0","Which lens corrects this defect?",["Convex lens","Concave lens","Cylindrical lens"],"This is hyperopia. A convex lens brings the rays together sooner, on the retina."],
+hycause:["bsense_hy0","What can cause this defect?",["The eyeball is too short","The eyeball is too long","The lens has become cloudy"],"In hyperopia the eyeball is too short, or the lens is too flat."],
+fixed:["bsense_my1","Which defect has been corrected here?",["Myopia","Hyperopia","Cataract"],"The lens in front of the eye is thin in the middle, so it is concave. A concave lens corrects myopia."]};
+
+const ids=(g,w)=>Object.keys(PG[g].parts).flatMap(p=>{const x=PG[g].parts[p];return w==="touch"?[`${g}.touch.${p}`]:w==="name"?[`${g}.name.${p}`]:x.j.map((_,i)=>`${g}.job.${p}.${i}`)});
+const IC={heart:"❤️",kidney:"🫘",nephron:"➰",eye:"👁️",ear:"👂",brain:"🧠",glands:"🦋"};
+for(const g in PG){const{k,n}=PG[g];(XS[k]=XS[k]||[]).push([g+"touch",IC[g],"Touch the "+n,ids(g,"touch")],[g+"name","⌨️","Name the "+n+(g==="glands"?"":" parts"),ids(g,"name")],[g+"job","🧩","Jobs: "+n,ids(g,"job")])}
+XS.bsense.push(["defects","👓","Spot the eye defect",Object.keys(SEE).map(x=>"see."+x)]);
+for(const k of["bblood","bkidney","bsense","bnerve"])XS[k].push(["drawit","🖍️","Draw it on paper",Object.keys(DRAW).filter(x=>DRAW[x][0]===k).map(x=>"draw."+x)]);
+
+/* ---- spelling ---- */
+const clean=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/-/g," ").replace(/[^a-z ]/g,"").replace(/\s+/g," ").trim().replace(/^the /,""),
+lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const names=x=>[x.n,...(x.a||[])].map(clean),OTHER=["urethra","left","right"].concat(Object.values(PG).flatMap(g=>Object.values(g.parts).flatMap(names)));
+/* ok: right. short: right but not the full name. near: one or two letters wrong. no: another part, or not close */
+const judge=(x,t)=>{const v=clean(t),mine=names(x);if(mine.includes(v))return"ok";if((x.s||[]).includes(v))return"short";if(!v||OTHER.includes(v))return"no";const d=Math.min(...mine.map(m=>lev(v,m))),o=Math.min(...OTHER.filter(m=>!mine.includes(m)).map(m=>lev(v,m)));return d<=(x.n.length>7?2:1)&&d<o?"near":"no"};
+
+/* ---- one item ---- */
+const AC="#7a5af0",toS=(G,[x,y])=>[G.at[0]+x*G.at[2],G.at[1]+y*G.at[2]];
+const draw=(G,x,b)=>{let s=PIX[G.pic]().replace("</svg>",b+"</svg>");const z=x.z||G.z;return z?s.replace(/viewBox="[^"]*"/,`viewBox="${z.join(" ")}"`):s};
+const size=(G,x)=>((x.z||G.z||[0,0,600])[2])/(x.z?340:370);/* keeps marks the same size in a zoomed picture */
+const mark=(G,x)=>[x.p,x.p2].filter(Boolean).map(p=>{const[a,b]=toS(G,p),u=size(G,x);return`<circle cx="${a}" cy="${b}" r="${11*u}" style="fill:none;stroke:#fff;stroke-width:${6*u}"/><circle cx="${a}" cy="${b}" r="${11*u}" style="fill:none;stroke:${AC};stroke-width:${3*u}"/>`}).join("");
+const ask=(G,x)=>{const[a,b]=x.q,u=size(G,x);return[x.p,x.p2].filter(Boolean).map(p=>{const[c,d]=toS(G,p);return[["#fff",5],["#111",2]].map(([k,w])=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" style="stroke:${k};stroke-width:${w*u}"/>`).join("")+dc(c,d,(x.dot||4)*u,"#111",`stroke="#fff" stroke-width="${1.5*u}"`)}).join("")+`<circle cx="${a}" cy="${b}" r="${12*u}" style="fill:#ffe34d;stroke:#111;stroke-width:${1.6*u}"/><text x="${a}" y="${b+6*u}" style="text-anchor:middle;fill:#111;font-weight:800;font-size:${17*u}px!important">?</text>`};
+const away=(G,x,a,b)=>far(x.r,(a-G.at[0])/G.at[2],(b-G.at[1])/G.at[2])*G.at[2];
+/* a touch is right on the part itself, or near it (tol) when no other part is closer */
+const hit=(G,id,a,b,tol)=>{const d=away(G,G.parts[id],a,b);if(d<=0)return[1];const o=Object.keys(G.parts).filter(p=>p!==id&&(G.parts[p].z||0)===(G.parts[id].z||0)||p!==id&&!G.parts[id].z).map(p=>[away(G,G.parts[p],a,b),p]).sort((m,n)=>m[0]-n[0])[0]||[1e9,""];return[d<=tol&&d<=o[0]?1:0,o[0]<=tol/2?G.parts[o[1]].n:""]};
+const low=x=>/^(Bowman|Eustachian)/.test(x.n)?x.n:x.n[0].toLowerCase()+x.n.slice(1),line=x=>`<b>${x.n}</b>: ${x.j.map(j=>j[0].toLowerCase()+j.slice(1)).join(/^Make /.test(x.j[0])?". They also ":". It also ")}.`;
+const game=(st,{k:key,bar,note,right,next})=>{const[g,w,p,i]=key.split("."),G=PG[g],x=G&&G.parts[p];let done=0;
+const head=t=>`<div data-pg="${key}">${bar}<span class="num">${note}</span><h2>${t}</h2>`,foot='<div class="say" aria-live="polite"></div></div>',say=(ok,t)=>{$(".say",st).innerHTML=`<b class="${ok?"ok":"no"}">${ok?pick(["Correct.","Yes!","That is right."]):"Not quite. You will see it again in a moment."}</b> ${t}<div class="row"><button class="btn pri" id="again">Next</button></div>`;again(next)},end=(ok,t)=>{done=1;right(ok?1:0);say(ok,t)};
+const choose=(o,good,f)=>{$$(".opt",st).forEach(b=>b.onclick=()=>{if(done)return;const ok=o[b.dataset.j]===good;$$(".opt",st).forEach(z=>{z.disabled=true;if(o[z.dataset.j]===good)z.classList.add("ok")});if(!ok)b.classList.add("no");f(ok)})},opts=o=>`<div class="opts">${o.map((t,j)=>`<button class="opt" data-j="${j}">${t}</button>`).join("")}</div>`;
+if(g==="see"){const[pic,q,c,why]=SEE[w],o=shuf(c);st.innerHTML=head(q)+`<div class="tapmap done scr">${PIX[pic]()}</div>${opts(o)}`+foot;return choose(o,c[0],ok=>end(ok,why))}
+if(g==="draw"){const[,t,pics,l]=DRAW[w];st.innerHTML=head(`On paper, draw ${t}`)+`<p>Use a pencil. Label it with ruler lines, as in the exam. Then compare.</p><div class="row" id="stuck"><button class="btn pri" id="show">I have drawn it. Show the answer</button></div>`+foot;
+$("#show").onclick=()=>{$("#stuck",st).remove();$(".say",st).innerHTML=`${pics.map(x=>`<div class="tapmap done scr">${PIX[x]()}</div>`).join("")}<p><b>Tick what your drawing has:</b></p><div>${l.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:7px 0"><input type="checkbox" style="width:22px;height:22px;flex:none"> <span>${x}</span></label>`).join("")}</div><div class="row"><button class="btn" id="no">Not yet</button><button class="btn pri" id="yes">My drawing has them all</button></div>`;
+/* marked by the child, so it is not asked again in the same round */
+for(const[b,ok]of[["#no",0],["#yes",1]])$(b).onclick=()=>{if(done)return;end(ok,"");if(!ok)$(".say",st).firstChild.textContent="Good check. Draw it once more with the picture closed. It comes back on another day."}};return}
+const box=b=>{const e=$(".tapmap",st);e.classList.add("done");e.removeAttribute("tabindex");e.innerHTML=draw(G,x,b)},kind=G.ask||"part",zoom=x.z?` <span class="num">🔍 A part of the ${G.n}, shown larger.</span>`:"";
+if(w==="job"){const same=Object.values(G.parts).filter(y=>y!==x),o=shuf([x.n,...shuf(same).slice(0,3).map(y=>y.n)]);st.innerHTML=head(`Which ${kind} is this?`)+`<p style="font-size:19px;margin-bottom:14px"><b>${x.j[i]}</b></p>${opts(o)}<div class="tapmap done" hidden></div>`+foot;return choose(o,x.n,ok=>{$(".tapmap",st).hidden=false;box(mark(G,x));end(ok,`The answer is <b>${low(x)}</b>. Look at where it is.`)})}
+if(w==="name"){let tries=0;st.innerHTML=head(`Write the name of the ${kind} marked “?”`)+zoom+`<div class="tapmap done">${draw(G,x,ask(G,x))}</div><form class="row"><input id="nm" aria-label="Name of the ${kind}" placeholder="Type the name" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="flex:1 1 200px;min-width:0;font:inherit;font-size:18px;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)"><button class="btn pri">Check</button><button type="button" class="btn" id="show">Show me</button></form>`+foot;
+const f=$("form",st),fin=(ok,t)=>{$("#nm").disabled=true;$$("button",f).forEach(b=>b.remove());box(mark(G,x));end(ok,t)};
+$("#show").onclick=()=>fin(0,line(x)+" Write the name once on paper.");
+f.onsubmit=e=>{e.preventDefault();if(done)return;const v=$("#nm").value;if(!v.trim())return $("#nm").focus();const r=judge(x,v);
+if(r==="near"&&!tries++){$(".say",st).innerHTML='<b>Very close. Check the spelling and try once more.</b> Spelling counts in the exam.';$("#nm").select();return}
+fin(r==="ok"||r==="short",r==="short"?`In the exam, write <b>${x.n}</b>. ${line(x)}`:r==="near"?`The spelling is <b>${x.n}</b>.`:line(x))};return}
+/* touch */
+let cur=x.z?[x.z[0]+x.z[2]/2,x.z[1]+x.z[3]/2]:[300,170];
+st.innerHTML=head(`Touch the <b>${low(x)}</b>`)+zoom+`<div class="tapmap" tabindex="0" role="application" aria-label="Picture of the ${G.n}. Touch the part. With a keyboard, move with the arrow keys and press Enter.">${draw(G,x,"")}</div>${foot.replace("</div></div>","</div>")}<div class="row" id="stuck"><button class="btn" id="show">Show me</button></div></div>`;
+const el=$(".tapmap",st),dot=(a,b,c)=>dc(a,b,6*size(G,x),c,`stroke="#fff" stroke-width="${2*size(G,x)}"`),fin=(ok,a,t)=>{$("#stuck",st).remove();box(mark(G,x)+(a?dot(a[0],a[1],ok?"#2f9e5b":"#e5484d"):""));end(ok,t)};
+const go=(a,b)=>{if(done)return;const m=$("svg",el).getScreenCTM(),h=hit(G,p,a,b,15/(m.a||1));fin(h[0],[a,b],(h[0]||!h[1]?"":`You touched: ${h[1]}. `)+line(x))};
+$("#show").onclick=()=>fin(0,0,line(x));
+el.onclick=e=>{if(done)return;const q=new DOMPoint(e.clientX,e.clientY).matrixTransform($("svg",el).getScreenCTM().inverse());go(q.x,q.y)};
+el.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(done||!d&&e.key!=="Enter")return;e.preventDefault();if(!d)return go(...cur);cur=[cur[0]+d[0]*6*size(G,x),cur[1]+d[1]*6*size(G,x)];el.innerHTML=draw(G,x,dot(cur[0],cur[1],AC))}};
+/* used by playcheck.py and picgamecheck.py */
+Object.assign(game,{PG,SEE,DRAW,hit,judge,toS,draw,ask,mark,answer:key=>{const[g,w,p]=key.split(".");if(g==="see")return SEE[w][2][0];if(g==="draw")return"";const G=PG[g],x=G.parts[p];return w==="touch"?toS(G,x.p):x.n}});
+for(const k in XS)if(Object.values(PG).some(G=>G.k===k))XQ[k]=game}
 {const{draw,nuc,N}=BIO,q=(y,k,t,a,p,z)=>{(QTEXT[y].biology=QTEXT[y].biology||{})[k]=[t,a,p?p():"",z?z():""]};
 q("2026","1(i)","Four students each named two genetic disorders. Which students were right? | P: Colour blindness and Malaria | Q: Albinism and Cholera | R: Haemophilia and Colour blindness | S: Haemophilia and Albinism | (a) P and Q | (b) R and S | (c) P and R | (d) Q and S","(b) R and S",0,0);
 q("2026","1(ii)","When the ventricles contract, the atrioventricular valves (P) …… and the semilunar valves (Q) ……. | (a) P close, Q open | (b) P close, Q close | (c) P open, Q close | (d) P open, Q open","(a) P close, Q open",0,0);
