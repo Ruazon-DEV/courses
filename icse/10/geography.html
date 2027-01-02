@@ -151,6 +151,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ac)}details p{margin-top:6px}
 .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
 .match{display:grid;grid-template-columns:1fr 1.3fr;gap:10px}.match>div{display:grid;gap:10px;grid-auto-rows:1fr;min-width:0}
 .pk{margin-top:8px;gap:8px}.qrow .say{margin-top:8px;min-height:0}.qrow .say:empty{display:none}.part{margin-top:26px}.part>.sec{margin-bottom:4px}.part h2 span,.qgrp h3 span{font-weight:400;font-size:16px;color:var(--mute)}.qgrp{margin-top:18px}.qgrp h3{margin:0;scroll-margin-top:125px;outline-offset:4px}.qgrp h3 .got{color:var(--ok);font-weight:600}.jump{margin-top:14px}
+/* the map is tall: the question stands above it */.lab[data-lab=gmap]{display:flex;flex-direction:column}.lab[data-lab=gmap] .out{order:1}.lab[data-lab=gmap] .res{min-height:106px}
 .opt.sel{border-color:var(--ac);background:var(--soft)}.opt.done{opacity:.35}
 .bal{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-weight:650;font-size:18px}
 .sp{display:inline-flex;align-items:center;gap:6px}
@@ -3087,8 +3088,8 @@ const P0=ll(74.55,34.35);
 return IN(g(o(0),bare("Satpura"))+g(o(1),bare("Thar Desert"))+g(o(2),river("Krishna","#1769d2",9))+g(o(3),dot(80.25,13.08,"#e5484d",11))+g(o(4),bare("Western Disturbances"))+g(o(5),bare("Wular Lake")+`<path d="M${P0[0]} ${P0[1]}L${P0[0]-200} ${P0[1]-10}" style="stroke:var(--ink);stroke-width:4"/>`))+M(270,38,"Wular Lake",o(5))+w.map((t,k)=>k===5?"":M(150,60+k*32,t,o(k)*(k===i?1:.55),k===i?"m a":"m")).join("")+M(150,232,how[i],1,"m a")},
 h:"Peaks, shading, line, dot, arrow. Then a thin line where there is no space.",q:"Which sign would you use for the Coromandel Coast?",a:"Light shading along the lower part of the east coast, with the name in the sea beside it."}];
 /* ---- activity: tap the map ---- */
-const G0=["Everything","Mountains and plateaus","Plains, coasts and desert","Rivers","Water bodies and lines","Winds","Minerals and cities","Soils and population"],
-GR=[null,["Mountains","Peaks","Plateaus","Pass"],["Plains","Desert"],["Rivers"],["Water bodies","Lines"],["Winds"],["Minerals","Cities"],["Soils","Population"]],T0={};
+const G0=["Everything","Mountains","Peaks, pass and plateaus","Plains, coasts and desert","Rivers","Water bodies","Lines","Winds","Minerals","Cities","Soils","Population"],
+GR=[null,["Mountains"],["Peaks","Pass","Plateaus"],["Plains","Desert"],["Rivers"],["Water bodies"],["Lines"],["Winds"],["Minerals"],["Cities"],["Soils"],["Population"]],T0={};
 const inG=(t,tap)=>Object.keys(FE).filter(k=>{const f=FE[k],i=G0.indexOf(t);return(i<1||GR[i].includes(f.g))&&!(tap&&f.g==="Winds")});
 /* how far a tap is from a feature, in map units: 0 inside a shaded area, else the distance to the nearest drawn point */
 const SH={},shape=k=>{if(SH[k])return SH[k];const f=FE[k],o={p:[],a:[]},far=l=>{const T=l.getTotalLength(),p=[];for(let i=0;i<=T;i+=4){const q=l.getPointAtLength(i);p.push([q.x,q.y])}return p};
@@ -3116,16 +3117,23 @@ $("#show").onclick=()=>fin(0,0,`Here is <b>${k}</b>. Trace it with your finger o
 box.onclick=e=>{if(done)return;const s=$("svg",box),m=s.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),ok=near(k,p.x,p.y),c=closest(k,p.x,p.y);fin(ok?1:0,[p.x,p.y],ok?`That is <b>${k}</b>.`:(c[0]<=20?`You touched <b>${c[1]}</b>. `:"")+`The map now shows <b>${k}</b>.`)}};
 /* a point that must be right: used by playcheck.py */
 XQ.gmap.at=k=>{const s=shape(k),c=ll(...FE[k].c),l=[c,...s.p,...s.a.flat()].filter(p=>near(k,...p));return l.sort((a,b)=>closest(k,...b)[0]-closest(k,...a)[0])[0]};XQ.gmap.near=near;XQ.gmap.ll=ll;
-LAB.gmap={t:"Play: find it on the map",c:[["m","Game",["Name what is marked","Tap the place","Just look"]],["t","What to practise",G0]],init:()=>({k:0,a:null,m:"",sc:0,n:0,o:[],ok:""}),
-b:(v,s)=>v.m==="Just look"?[["new","Show another"]]:v.m[0]==="T"?[["new",s.m?"Next place":"Another place"]]:s.o.map((x,j)=>["o"+j,x,0,!!s.m]).concat([["new",s.m?"Next one":"Skip"]]),
+/* Show me: every place of one type with its name; "Everything" has no names, because 70 do not fit: a tap shows the name */
+const plain=k=>{const g=FE[k].g;return g==="Rivers"?river(k):bare(k).replace(/<path [^>]*stroke-width:1\.8"\/>(<circle[^>]*>)?/g,"")};
+const all=(l,names)=>l.map(k=>{const t=names?FE[k].d():plain(k);return k==="North-East Monsoon"?t.replace(/#1769d2/g,"#c2255c"):t}).join("");
+/* what was touched: small dots first, then everything else under the finger, the nearest first; if nothing is there, the nearest mark close by */
+const DOTS=["Cities","Minerals","Peaks","Pass"],under=(l,x,y)=>{const q=l.map(k=>[away(k,x,y)+(DOTS.includes(FE[k].g)?0:9),k]).sort((a,b)=>a[0]-b[0]),h=q.filter(a=>a[0]<=(DOTS.includes(FE[a[1]].g)?9:16));return(h.length?h:q.slice(0,1).filter(a=>a[0]<=35)).map(a=>a[1])};
+const names=l=>l.map(k=>"<b>"+k+"</b>").join(", ");
+LAB.gmap={t:"Play: Find in Map",c:[["m","Game",["Name what is marked","Tap the place","Show me"]],["t","What to practise",G0]],init:()=>({k:0,a:null,w:[],m:"",sc:0,n:0,o:[],ok:""}),
+b:(v,s)=>v.m==="Show me"||v.m[0]==="T"&&v.t==="Winds"?[]:v.m[0]==="T"?[["new",s.m?"Next place":"Another place"]]:s.o.map((x,j)=>["o"+j,x,0,!!s.m]).concat([["new",s.m?"Next one":"Skip"]]),
 pt:(x,y)=>{T0.x=x;T0.y=y},
-nu:(v,s)=>{const l=inG(v.t,v.m[0]==="T"),o=l.filter(k=>k!==s.ok);s.ok=o[Math.floor(Math.random()*o.length)];s.a=null;s.m="";const f=FE[s.ok];let w=Object.keys(FE).filter(k=>k!==s.ok&&FE[k].g===f.g);if(w.length<3)w=w.concat(inG(v.t).filter(k=>k!==s.ok&&!w.includes(k)));if(w.length<3)w=w.concat(Object.keys(FE).filter(k=>k!==s.ok&&!w.includes(k)));
+nu:(v,s)=>{s.w=[];const l=inG(v.t,v.m[0]==="T"&&v.t!=="Winds"),o=l.filter(k=>k!==s.ok);s.ok=o[Math.floor(Math.random()*o.length)];s.a=null;s.m="";const f=FE[s.ok];let w=Object.keys(FE).filter(k=>k!==s.ok&&FE[k].g===f.g);if(w.length<3)w=w.concat(inG(v.t).filter(k=>k!==s.ok&&!w.includes(k)));if(w.length<3)w=w.concat(Object.keys(FE).filter(k=>k!==s.ok&&!w.includes(k)));
 if(s.ok==="Alluvial soil"||s.ok==="Gangetic Plain"||s.ok==="Dense population")w=w.filter(k=>!["Alluvial soil","Gangetic Plain","Dense population"].includes(k));if(s.ok==="Thar Desert"||s.ok==="Sparse population")w=w.filter(k=>!["Thar Desert","Sparse population"].includes(k));
 w.sort(()=>Math.random()-.5);s.o=[s.ok,...w.slice(0,3)].sort(()=>Math.random()-.5)},
-on:(k,v,s)=>{if(k==="m"||k==="t"){s.sc=s.n=0;LAB.gmap.nu(v,s);return}if(k!==""||v.m[0]!=="T"||s.a)return;const{x,y}=T0;if(!(x>=0&&x<=600&&y>=0&&y<=675))return;s.a=[x,y];s.n++;const ok=near(s.ok,x,y);if(ok)s.sc++;s.m=ok?`✅ Yes! That is <b>${s.ok}</b>.`:`❌ Not quite. Now you can see where <b>${s.ok}</b> is.`},
+on:(k,v,s)=>{if(k==="m"||k==="t"){s.sc=s.n=0;LAB.gmap.nu(v,s);return}if(k!=="")return;const{x,y}=T0;if(!(x>=0&&x<=600&&y>=0&&y<=675))return;if(v.m==="Show me"){s.a=[x,y];s.w=under(inG(v.t),x,y);return}if(v.m[0]!=="T"||v.t==="Winds"||s.a)return;s.a=[x,y];s.n++;const ok=near(s.ok,x,y);if(ok)s.sc++;s.m=ok?`✅ Yes! That is <b>${s.ok}</b>.`:`❌ Not quite. Now you can see where <b>${s.ok}</b> is.`},
 act:(x,v,s)=>{if(x==="new")LAB.gmap.nu(v,s);else if(x[0]==="o"&&!s.m){const me=s.o[+x[1]];s.n++;if(me===s.ok)s.sc++;s.m=me===s.ok?`✅ Yes! It is <b>${s.ok}</b>.`:`❌ It is <b>${s.ok}</b>, not ${me}.`}},
 d:(v,s)=>{if(!s.ok)LAB.gmap.nu(v,s);const sc=s.n?` <span class="mute">Score: ${s.sc} of ${s.n}</span>`:"",f=FE[s.ok];
-if(v.m==="Just look")return[map(f.d(),{rv:1},"Map of India showing "+s.ok),`<b>${s.ok}</b>`];
+if(v.m==="Show me"){const l=inG(v.t),e=v.t==="Everything",w=s.w||[];return[map(all(l,!e)+(e?all(w.slice(0,1),1):"")+(s.a?dc(s.a[0],s.a[1],5,"#7a5af0",'stroke="#fff" stroke-width="2"'):""),{rv:0,st:!e},"Map of India showing "+(e?"every place in the syllabus":l.join(", "))),s.a?(w.length?(w.length>1?"Here: ":"")+names(w)+".":"Nothing is marked there. Tap closer to a mark."):e?`All ${l.length} places at once. Tap a mark to see its name. <b>Too much? Choose one type under “What to practise”.</b>`:`<b>${v.t}</b>: ${l.length} on one map. Say each name, then play “${v.t==="Winds"?"Name what is marked":"Tap the place"}”.`]}
+if(v.m[0]==="T"&&v.t==="Winds")return[map(all(inG("Winds"),1),{rv:0},"Map of India showing the winds"),"Winds blow over a wide area, so there is no one place to tap. Play “Name what is marked”."];
 if(v.m[0]==="T")return[map((s.a?dc(s.a[0],s.a[1],8,"#7a5af0",'stroke="#fff" stroke-width="2"')+f.d():""),{rv:1},"Map of India. Tap to answer"),s.m?s.m+sc:`Tap this on the map: <b>${s.ok}</b>.`+sc];
 return[map(s.m?f.d():bare(s.ok),{rv:1},"Map of India with one feature marked"),s.m?s.m+sc:"What is marked on the map?"+sc]}};
 /* ---- pictures ---- */
